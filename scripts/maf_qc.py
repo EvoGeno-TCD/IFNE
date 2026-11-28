@@ -203,8 +203,8 @@ def evaluate_alignment_sequences_vs_reference(
             "N_fraction": round(n_frac, 4),
             "callable_window_fraction": round(callable_frac, 4) if callable_frac != "" else "",
             "exclude": len(reasons) > 0,
-            "reasons": ";".join(reasons) if reasons else ""
-            "warnings" ";".join(warnings) if  warnings else ""
+            "reasons": ";".join(reasons) if reasons else "",
+            "warnings": ";".join(warnings) if warnings else ""
         })
 
     return results
