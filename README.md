@@ -133,7 +133,7 @@ q <= 0.05
 ### 7. Generate the comparative figure
 
 ```bash
-python make_promoter_figure_final.py \
+python make_promoter_figure.py \
   --config ../config/config.yaml \
   --ifne-maf ../data/maf/IFNE_100way_vertebrates_hg38.maf \
   --ifne-fimo ../analysis/tables/IFNE_fimo_combined.tsv \
@@ -149,13 +149,13 @@ python make_promoter_figure_final.py \
   --out-prefix ../analysis/figures/IFNE_promoter_figure
 ```
 
-The figure contains:
+Figure contains:
 
 - **Panel A:** motif prevalence across *IFNE*, *IFNA1* and *IFNB*
 - **Panel B:** phylogenetic motif presence/absence matrices
 - **Panel C:** positional motif conservation within the *IFNE* orthologous promoter interval
 
-Panels A and B use the species shared across all three final keep-lists.
+Panels A and B use species shared across all three final keep-lists.
 
 Panel C uses all species in the IFNE final keep-list.
 
