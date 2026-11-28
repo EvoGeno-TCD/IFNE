@@ -3,36 +3,13 @@
 IFNE shared inactivating mutations figure (Fig. 3B)
 ====================================================
 
-  a  Cladogram + per-species map of inactivating lesions along the human IFNE
-     CDS (codon coordinates). A lesion carried by >1 species in the same
-     sharing group is tied by a highlighted column: evidence that it predates
-     their split.
+  a  Cladogram + per-species map of inactivating lesions along human IFNE
+     CDS (codon coordinates). 
 
   b  Protein-alignment zooms (from TOGA2 protein_alignment_clean) around
-     shared premature stops, so the reader can see identity-by-descent.
+     shared premature stops.
 
-Changes from previous version
------------------------------
-* Mutation data regenerated from TOGA2 hg38 projections only (one assembly per
-  species, named in the accession column). HLbosTau10 projections are not used.
-* Plecturocebus removed (HLbos-only projections; not IFNE). Mouse lemurs
-  (Microcebus) and pangolins (Pholidota) added. Titi bracket relabelled
-  Cheracebus.
-* Axis is in codons of human IFNE (NP_795372, 208 aa), as TOGA2 reports codons.
-* Codons >= CTERM_START are shaded as 'variable C-terminus, not scored': the
-  +2 shift at ~188-191 is present in 95% of intact TOGA2 projections, and
-  intact genes carry indels across codons 189-209. Lesions there are drawn
-  faded and are excluded from shared counts and loss inference.
-* Shared lesions are shaded by whether they are carried by every species in
-  the clade(s) involved (gold) or only some (grey-beige).
-* Shared lesions are assigned automatically (identical type, codon and label
-  within a sharing group) instead of hand-typed share ids. Brackets report
-  lesions shared by ALL species vs by a subset; the filled (lineage) star
-  needs >= 1 lesion shared by all members.
-* Right-hand column: aligned query protein length (aa) from TOGA2. NOTE: aligned lengths (186-212 aa) are close to
-  human IFNE (208 aa); bars are drawn on the reference axis for every species.
-
-Output is SVG with live <text> elements (svg.fonttype = 'none').
+Output SVG with live <text> elements (svg.fonttype = 'none').
 
     python3 ifne_shared_mutations.py
 
@@ -56,13 +33,12 @@ CTERM_START = 186            # first codon of the unscored C-terminal region
 GENE        = "IFNE"
 INCLUDE_PANGOLINS = True     # set False to drop the Pholidota block
 
-# Clades whose species may share a lesion across the clade boundary
-# (anything else: sharing is counted within a clade only, so a recurrent site
-# such as the stop at codon 149 is not tied between unrelated lineages)
+# Clades whose species may share lesion across clade boundary
+# (anything else: sharing is counted within a clade only, so recurrent site e.g. stop at codon 149 is not tied between unrelated lineages)
 SHARE_GROUPS = [{"Caviidae", "Bathyergidae"}]   # Hystricomorpha
 
 # =============================================================================
-# 1. Data  -- EDIT THIS BLOCK
+# 1. Data  -- EDIT THIS BLOCK !
 # =============================================================================
 # (clade, common name, latin name, assembly/accession, aligned aa, lesions)
 # Source: TOGA2 hg38 projection, inactivating_mutations (inactivating=YES;
@@ -226,7 +202,7 @@ SPECIES = [
 if not INCLUDE_PANGOLINS:
     SPECIES = [s for s in SPECIES if s[0] != "Pholidota"]
 
-# Topology for the cladogram (nested tuples of clade names)
+# Topology for cladogram (nested tuples of clade names)
 TOPOLOGY = (((("Reference", "Cheracebus"), "Microcebus"),
              ("Caviidae", "Bathyergidae")), "Pholidota")
 
