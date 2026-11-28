@@ -1,6 +1,5 @@
 """
-Publication 3-panel comparative promoter figure from the same
-MAF / tree / FIMO-style outputs used by the IFNE promoter pipeline.
+Publication 3-panel comparative promoter figure from the same MAF / tree / FIMO-style outputs used by promoter pipeline.
 
 Panels
 ------
@@ -8,10 +7,10 @@ A  Motif prevalence across IFNE, IFNA1 and IFNB.
 B  Phylogeny + species-by-motif presence/absence matrices for IFNE, IFNA1, IFNB.
 C  Phylogeny + positional maps for selected IFNE motifs (default: ELF3, PGR, IRF1). # change to ELF5, add AP2C and GATA2/3
 
-Input expectations
+Inputs
 ------------------
 1) MAF files:
-   UCSC/Multiz-style MAFs such as:
+   UCSC/Multiz-style MAFs e.g.:
        data/maf/IFNE_100way.maf
        data/maf/IFNA1_100way.maf
        data/maf/IFNB_100way.maf
@@ -74,11 +73,6 @@ Outputs
 <out-prefix>_panelB_presence_IFNE.tsv
 <out-prefix>_panelB_presence_IFNA1.tsv
 <out-prefix>_panelB_presence_IFNB.tsv
-
-Notes
------
-- The plotting code maps FIMO hits back to alignment columns using the same
-  gap-stripped-sequence -> MAF-alignment coordinate logic as the original script.
 
 """
 
