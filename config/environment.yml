@@ -1,0 +1,13 @@
+name: ifne-promoter
+channels:
+  - conda-forge
+  - bioconda
+
+dependencies:
+  - python=3.11
+  - meme
+  - biopython
+  - pandas
+  - numpy
+  - matplotlib
+  - pyyaml
