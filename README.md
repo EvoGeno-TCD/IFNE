@@ -6,7 +6,7 @@ The workflow uses hg38-anchored UCSC Multiz MAF alignments, removes poorly align
 
 ## Pipeline
 
-Run the steps below separately for *IFNE*, *IFNA1* and *IFNB*.
+Run the steps below separately for *IFNE*, *IFNA1* and *IFNB*. All commands below should be run from the scripts/ directory.
 
 ### 1. MAF structural sanity check
 
