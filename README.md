@@ -8,7 +8,9 @@ The workflow uses hg38-anchored UCSC Multiz MAF alignments, removes poorly align
 
 Run the steps below separately for *IFNE*, *IFNA1* and *IFNB*. All commands below should be run from the scripts/ directory.
 
-### 1. MAF structural sanity check
+Before running the pipeline, ensure data/maf/ contains IFNE, IFNA1 and IFNB MAF files, data/trees/ contains the species tree and UCSC genome metadata JSON, and motifs/jaspar/ and motifs/hocomoco/ contain the MEME-format motif files. Generated QC, FASTA, FIMO and table outputs are written under analysis/.
+
+### 1. MAF sanity check
 
 ```bash
 python maf_check.py ../data/maf/IFNE_100way_vertebrates_hg38.maf \
