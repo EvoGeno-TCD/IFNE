@@ -1,0 +1,6 @@
+fimo:
+  p_value: 1e-4
+  q_value: 0.05
+
+output:
+  figure_dir: ../analysis/figures
