@@ -267,7 +267,8 @@ C_RULE     = "#BFBFBF"
 C_CTERM    = "#E6E6E6"      # unscored C-terminal band
 C_FADED    = "#A6A6A6"      # lesions inside the band
 
-FS_TAG, FS_NAME, FS_LAT, FS_SMALL, FS_AXIS = 8, 6, 5, 5, 5.5
+# FS_TAG, FS_NAME, FS_LAT, FS_SMALL, FS_AXIS = 8, 6, 5, 5, 5.5
+FS_TAG, FS_NAME, FS_LAT, FS_SMALL, FS_AXIS = 9, 7, 6, 6, 6.5 # increasing text size
 
 W_MM = 230.0
 TREE_X0, TREE_X1 = 3.0, 19.0
