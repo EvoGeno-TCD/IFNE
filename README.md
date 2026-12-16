@@ -1,4 +1,4 @@
-# IFNE promoter motif conservation analysis
+# IFN promoter motif conservation analysis
 
 Comparative analysis of predicted transcription-factor motifs in orthologous *IFNE*, *IFNA1* and *IFNB* promoter regions across eutherian mammals.
 
