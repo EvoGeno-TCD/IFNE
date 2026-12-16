@@ -132,7 +132,7 @@ q <= 0.05
 
 ---
 
-### 7. Generate the comparative figure
+### 7. Comparative IFN figure
 
 ```bash
 python make_promoter_figure.py \
@@ -151,20 +151,80 @@ python make_promoter_figure.py \
   --out-prefix ../analysis/figures/IFNE_promoter_figure
 ```
 
-Figure contains:
+### 8. Motif redundancy (shared sites)
 
-- **Panel A:** motif prevalence across *IFNE*, *IFNA1* and *IFNB*
-- **Panel B:** phylogenetic motif presence/absence matrices
-- **Panel C:** positional motif conservation within the *IFNE* orthologous promoter interval
+Similar motifs (for example ELF1, ELF3, ELF5 and ETS1, or PGR and AR) can score at the same site. Here we test how often that happens.
 
-Panels A and B use species shared across all three final keep-lists.
+```bash
+python motif_overlap.py \
+  --fimo ../analysis/tables/IFNE_fimo_combined.tsv \
+  --keep-species ../analysis/qc/ifne_final.kept.txt \
+  --out ../analysis/tables/IFNE_motif_overlap.tsv
+```
 
-Panel C uses all species in the IFNE final keep-list.
+Repeated for IFNA1 and IFNB.
 
-A retained species with no significant motif hit remains in the analysis and is scored as motif absence.
+For each TF, overlapping hits (either strand, either database) are first merged into sites. A site is counted as shared when it overlaps a site of another TF in the same species by at least half the length of the shorter site (`--min-frac`, default 0.5).
+
+Outputs:
+
+- `IFNE_motif_overlap.tsv`: per TF, the number of sites (`n_sites`), percentage shared with any other TF (`pct_shared`), TF sharing most sites (`top_partner`) and percentage shared with it (`pct_with_top`).
+- `IFNE_motif_overlap_pairwise.tsv`: for each row TF, the percentage of its sites shared with each column TF. This table is not symmetric.
+
+---
+
+### 9. Shuffled-sequence control (chance rate)
+
+This step estimates how often each motif is found by chance in sequence with the same composition as the real promoters.
+
+```bash
+# a) shuffle each species' promoter 100 times
+python make_shuffled_fastas.py \
+  --fasta-dir ../analysis/fasta/IFNE \
+  --out-dir ../analysis/shuffle/IFNE/fasta \
+  --n 100 --seed 1
+
+# b) scan the shuffles (last argument = number of parallel jobs)
+bash scan_shuffled.sh \
+  ../analysis/fasta/IFNE \
+  ../analysis/shuffle/IFNE/fasta \
+  ../analysis/shuffle/IFNE/fimo_out 8
+
+# c) combine, with the same thresholds as the real scan
+python combine_fimo_all_hits.py \
+  --fimo-dir ../analysis/shuffle/IFNE/fimo_out \
+  --out ../analysis/tables/IFNE_shuffle_fimo_combined.tsv \
+  --config ../config/config.yaml
+
+# d) compare real and shuffled
+python summarise_shuffle_control.py \
+  --real-fimo ../analysis/tables/IFNE_fimo_combined.tsv \
+  --null-fimo ../analysis/tables/IFNE_shuffle_fimo_combined.tsv \
+  --keep-species ../analysis/qc/ifne_final.kept.txt \
+  --n-shuffles 100 \
+  --out ../analysis/tables/IFNE_shuffle_control.tsv
+```
+
+Repeated for IFNA1 and IFNB.
+
+- Each shuffle keeps the exact dinucleotide counts of the original sequence (Altschul and Erickson 1985); length, base composition and first-order background are unchanged.
+- Shuffles are scanned through `run_fimo.sh`, one motif file against one sequence, with each species' real background file. The FIMO call and thresholds are therefore identical to the real scan.
+- With 100 shuffles this is a large number of short FIMO runs per gene. Users can use `--n 20` for a quick first look.
+
+Columns of `IFNE_shuffle_control.tsv`:
+
+| Column | Meaning |
+|---|---|
+| `observed_prevalence` | proportion of species with at least one significant hit |
+| `expected_prevalence` | the same proportion in shuffled sequences (the chance rate) |
+| `fold_enrichment` | observed / expected |
+| `null_p95`, `null_max` | 95th percentile and maximum of prevalence across shuffle replicates |
+| `human_hits` | number of hits in the human sequence |
+| `human_p` | fraction of human shuffles with at least that many hits |
 
 ## Notes
 
 Promoter coordinates are defined relative to the human hg38 interval and compared across homologous Multiz alignment positions. Motif hits represent **predicted cis-regulatory motifs**, not demonstrated transcription-factor binding.
+
 
 *Last updated: 2026-11-19*
