@@ -1,33 +1,68 @@
 # IFN promoter motif conservation analysis
 
-Comparative analysis of predicted transcription-factor motifs in orthologous *IFNE*, *IFNA1* and *IFNB* promoter regions across eutherian mammals.
+Comparative analysis of predicted transcription-factor motifs in orthologous *IFNE*, *IFNA1*, *IFNB1* and *IFNK* promoter regions across eutherian mammals.
 
-The workflow uses hg38-anchored UCSC Multiz MAF alignments, removes poorly aligned or structurally problematic taxa, scans retained promoter sequences with FIMO, and generates comparative motif prevalence and positional-conservation plots.
+The workflow uses hg38-anchored UCSC Multiz MAF alignments, trims them to a common promoter window, removes poorly aligned or structurally problematic taxa, scans retained promoter sequences with FIMO, and generates comparative motif prevalence and positional-conservation plots.
+
+## Inputs
+
+All commands below should be run from the `scripts/` directory. Generated files are written under `analysis/`.
+
+- `data/mafs/` — one Multiz 100-way MAF per gene (UCSC Table Browser, hg38, table `multiz100way`), covering 1,000 bp upstream of the TSS to 100 bp past the start codon.
+- `data/trees/` — the species tree and UCSC genome metadata JSON.
+- `data/motifs/jaspar/` and `data/motifs/hocomoco/` — MEME-format motif files.
+
+Gene coordinates (hg38, MANE Select transcripts; positions are 1-based):
+
+| Gene | Strand | TSS | Start codon | MAF file |
+|---|---|---|---|---|
+| *IFNE* | − | 21482313 | 21481694 | `IFNE_hg38_UCSC100Vert_multiz100way.maf` |
+| *IFNA1* | + | 21440439 | 21440508 | `IFNA1_hg38_UCSC100Vert_multiz100way.maf` |
+| *IFNB1* | − | 21077942 | 21077869 | `IFNB1_hg38_UCSC100Vert_multiz100way.maf` |
+| *IFNK* | + | 27524290 | 27524337 | `IFNK_hg38_UCSC100Vert_multiz100way.maf` |
+
+## Promoter window
+
+The analysed window runs from **300 bp upstream of the TSS to 100 bp downstream of the start codon**, in human coordinates, for every gene.
+
+The upstream limit was set from the alignments. Upstream of about −300, the human *IFNA1* and *IFNB1* sequences consist of transposable-element insertions that do not align outside primates. With a −1000 limit, only 10 species (all primates) pass QC for *IFNE*, *IFNA1* and *IFNB1* together; with −300, 41 do, and a shorter window adds none.
 
 ## Pipeline
 
-Run the steps below separately for *IFNE*, *IFNA1* and *IFNB*. All commands below should be run from the scripts/ directory.
+Run steps 1 to 6 and 8 to 9 separately for each gene. The examples show *IFNE*.
 
-Before running the pipeline, ensure data/maf/ contains IFNE, IFNA1 and IFNB MAF files, data/trees/ contains the species tree and UCSC genome metadata JSON, and motifs/jaspar/ and motifs/hocomoco/ contain the MEME-format motif files. Generated QC, FASTA, FIMO and table outputs are written under analysis/.
-
-### 1. MAF sanity check
+### 1. Trim the alignment to the promoter window
 
 ```bash
-python maf_check.py ../data/maf/IFNE_100way_vertebrates_hg38.maf \
-  --tsv-out ../analysis/qc/IFNE_maf_sanity.tsv
+python trim_maf.py \
+  --maf ../data/mafs/IFNE_hg38_UCSC100Vert_multiz100way.maf \
+  --tss 21482313 --start-codon 21481694 --strand - \
+  --upstream 300 --downstream 100 \
+  --out ../analysis/maf_trimmed/IFNE.maf
 ```
 
-Repeat for IFNA1 and IFNB.
+Repeat for the other genes with the values in the table above. Every later step uses the trimmed file, so the window is defined in one place.
+
+`trim_maf.py` cuts every alignment row at the same columns and updates its coordinates. It prints a warning if the input MAF does not cover the whole window.
+
+---
+
+### 2. MAF sanity check
+
+```bash
+python maf_check.py ../analysis/maf_trimmed/IFNE.maf \
+  --tsv-out ../analysis/qc/IFNE_maf_sanity.tsv
+```
 
 `FAIL` taxa are removed downstream. `WARN` taxa are retained.
 
 ---
 
-### 2. Promoter alignment QC
+### 3. Promoter alignment QC
 
 ```bash
 python maf_qc.py \
-  --maf ../data/maf/IFNE_100way_vertebrates_hg38.maf \
+  --maf ../analysis/maf_trimmed/IFNE.maf \
   --out-prefix ../analysis/qc/ifne_promoter_qc \
   --write-aligned-fasta
 ```
@@ -40,11 +75,9 @@ Current exclusion criteria:
 
 Long gaps are recorded but do not automatically cause exclusion.
 
-Repeat for IFNA1 and IFNB.
-
 ---
 
-### 3. Build the final species list
+### 4. Build the final species list
 
 The final list contains:
 
@@ -54,8 +87,6 @@ QC-passing species
 − MAF sanity-check FAIL taxa
 ```
 
-For IFNE:
-
 ```bash
 python build_final_keep.py \
   --qc-kept ../analysis/qc/ifne_promoter_qc.kept.txt \
@@ -64,60 +95,37 @@ python build_final_keep.py \
   --out ../analysis/qc/ifne_final.kept.txt
 ```
 
-Repeat for IFNA1 and IFNB using their corresponding QC and sanity-check files.
-
 ---
 
-### 4. Extract promoter FASTAs
+### 5. Extract promoter FASTAs
 
 ```bash
 python parse_maf.py \
-  -i ../data/maf/IFNE_100way_vertebrates_hg38.maf \
+  -i ../analysis/maf_trimmed/IFNE.maf \
   -o ../analysis/fasta/IFNE \
   --keep-species ../analysis/qc/ifne_final.kept.txt
 ```
-
-Repeat for IFNA1 and IFNB.
 
 `parse_maf.py` deletes and recreates the output directory before writing FASTAs, so old excluded species cannot remain from previous runs.
 
 ---
 
-### 5. Run FIMO
-
-Motif files are stored under:
-
-```text
-motifs/jaspar/
-motifs/hocomoco/
-```
-
-Run:
+### 6. Run FIMO and combine significant hits
 
 ```bash
 bash scan_all_filtered.sh \
   ../analysis/fasta/IFNE \
   ../analysis/fimo_out/IFNE
-```
 
-Repeat for IFNA1 and IFNB.
-
-Use the same motif set and FIMO settings for all three promoters.
-
----
-
-### 6. Combine significant FIMO hits
-
-```bash
 python combine_fimo_all_hits.py \
   --fimo-dir ../analysis/fimo_out/IFNE \
   --out ../analysis/tables/IFNE_fimo_combined.tsv \
   --config ../config/config.yaml
 ```
 
-Repeat for IFNA1 and IFNB.
+`scan_all_filtered.sh` reads motifs from `data/motifs/jaspar/` and `data/motifs/hocomoco/`, and stops with an error if it finds none. Use the same motif set and FIMO settings for all genes.
 
-This script:
+`combine_fimo_all_hits.py`:
 
 - uses FIMO's own p- and q-values;
 - applies the thresholds defined in `config/config.yaml`;
@@ -137,19 +145,36 @@ q <= 0.05
 ```bash
 python make_promoter_figure.py \
   --config ../config/config.yaml \
-  --ifne-maf ../data/maf/IFNE_100way_vertebrates_hg38.maf \
+  --ifne-maf ../analysis/maf_trimmed/IFNE.maf \
   --ifne-fimo ../analysis/tables/IFNE_fimo_combined.tsv \
   --ifne-keep-species ../analysis/qc/ifne_final.kept.txt \
-  --ifna-maf ../data/maf/IFNA1_100way_vertebrates_hg38.maf \
+  --ifna-maf ../analysis/maf_trimmed/IFNA1.maf \
   --ifna-fimo ../analysis/tables/IFNA1_fimo_combined.tsv \
   --ifna-keep-species ../analysis/qc/ifna_final.kept.txt \
-  --ifnb-maf ../data/maf/IFNB_100way_vertebrates_hg38.maf \
-  --ifnb-fimo ../analysis/tables/IFNB_fimo_combined.tsv \
+  --ifnb-maf ../analysis/maf_trimmed/IFNB1.maf \
+  --ifnb-fimo ../analysis/tables/IFNB1_fimo_combined.tsv \
   --ifnb-keep-species ../analysis/qc/ifnb_final.kept.txt \
   --tree ../data/trees/hg38_100way.nh \
   --ucsc-json ../data/trees/ucsc_genomes_official.json \
+  --ifne-tss 21482313 --ifne-strand - --ifne-start-codon 21481694 \
   --out-prefix ../analysis/figures/IFNE_promoter_figure
 ```
+
+Figure contains:
+
+- **Panel A:** motif prevalence across *IFNE*, *IFNA1* and *IFNB1*
+- **Panel B:** phylogenetic motif presence/absence matrices
+- **Panel C:** positional motif conservation within the *IFNE* promoter window
+
+Panels A and B use species shared across all three final keep-lists. Panel C uses all species in the *IFNE* final keep-list.
+
+With `--ifne-tss` and `--ifne-strand`, the panel C axis is labelled in human coordinates relative to the TSS and drawn with upstream on the left; the TSS and start codon are marked. Without them the axis shows alignment columns.
+
+A retained species with no significant motif hit remains in the analysis and is scored as motif absence.
+
+The figure script takes three genes. *IFNK* goes through steps 1 to 6, 8 and 9 and is reported from its tables.
+
+---
 
 ### 8. Motif redundancy (shared sites)
 
@@ -161,8 +186,6 @@ python motif_overlap.py \
   --keep-species ../analysis/qc/ifne_final.kept.txt \
   --out ../analysis/tables/IFNE_motif_overlap.tsv
 ```
-
-Repeated for IFNA1 and IFNB.
 
 For each TF, overlapping hits (either strand, either database) are first merged into sites. A site is counted as shared when it overlaps a site of another TF in the same species by at least half the length of the shorter site (`--min-frac`, default 0.5).
 
@@ -205,8 +228,6 @@ python summarise_shuffle_control.py \
   --out ../analysis/tables/IFNE_shuffle_control.tsv
 ```
 
-Repeated for IFNA1 and IFNB.
-
 - Each shuffle keeps the exact dinucleotide counts of the original sequence (Altschul and Erickson 1985); length, base composition and first-order background are unchanged.
 - Shuffles are scanned through `run_fimo.sh`, one motif file against one sequence, with each species' real background file. The FIMO call and thresholds are therefore identical to the real scan.
 - With 100 shuffles this is a large number of short FIMO runs per gene. Users can use `--n 20` for a quick first look.
@@ -222,9 +243,14 @@ Columns of `IFNE_shuffle_control.tsv`:
 | `human_hits` | number of hits in the human sequence |
 | `human_p` | fraction of human shuffles with at least that many hits |
 
+The windows differ in length between genes (*IFNE* is longer because of its 619 bp 5′ UTR), so a longer window collects more chance hits. Compare genes on `fold_enrichment` or against `expected_prevalence`, not on raw prevalence alone.
+
+Shuffles of different species are independent of each other, whereas real promoters share ancestry. This control shows whether a motif occurs more often than expected by chance in sequence of this composition; it is not a test of conservation across species.
+
 ## Notes
 
-Promoter coordinates are defined relative to the human hg38 interval and compared across homologous Multiz alignment positions. Motif hits represent **predicted cis-regulatory motifs**, not demonstrated transcription-factor binding.
+Promoter windows are defined in human hg38 coordinates (TSS −300 to start codon +100) and compared across homologous Multiz alignment positions. Sequences are taken from the forward strand of hg38 for every gene; FIMO scans both strands, and the strand it reports is relative to the genome, not to the gene.
 
+Motif hits represent **predicted cis-regulatory motifs**, not demonstrated transcription-factor binding. Motifs from the same family can match the same site, so a hit does not identify which family member binds.
 
-*Last updated: 2026-11-19*
+*Last updated: 2026-12-18*
