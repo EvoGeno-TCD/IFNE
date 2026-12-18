@@ -2,7 +2,7 @@
 
 Comparative analysis of predicted transcription-factor motifs in orthologous *IFNE*, *IFNA1*, *IFNB1* and *IFNK* promoter regions across eutherian mammals.
 
-The workflow uses hg38-anchored UCSC Multiz MAF alignments, trims them to a common promoter window, removes poorly aligned or structurally problematic taxa, scans retained promoter sequences with FIMO, and generates comparative motif prevalence and positional-conservation plots.
+Workflow uses hg38-anchored UCSC Multiz MAF alignments, trims them to a common promoter window, removes poorly aligned taxa, scans retained promoter sequences with FIMO, and generates comparative motif prevalence and positional-conservation plots.
 
 ## Inputs
 
@@ -243,14 +243,10 @@ Columns of `IFNE_shuffle_control.tsv`:
 | `human_hits` | number of hits in the human sequence |
 | `human_p` | fraction of human shuffles with at least that many hits |
 
-The windows differ in length between genes (*IFNE* is longer because of its 619 bp 5′ UTR), so a longer window collects more chance hits. Compare genes on `fold_enrichment` or against `expected_prevalence`, not on raw prevalence alone.
-
-Shuffles of different species are independent of each other, whereas real promoters share ancestry. This control shows whether a motif occurs more often than expected by chance in sequence of this composition; it is not a test of conservation across species.
+The windows differ in length between genes (*IFNE* is longer because of its 619 bp 5′ UTR), so a longer window collects more chance hits. Genes should be compared based on `fold_enrichment` or against `expected_prevalence` not on raw prevalence alone.
 
 ## Notes
 
 Promoter windows are defined in human hg38 coordinates (TSS −300 to start codon +100) and compared across homologous Multiz alignment positions. Sequences are taken from the forward strand of hg38 for every gene; FIMO scans both strands, and the strand it reports is relative to the genome, not to the gene.
-
-Motif hits represent **predicted cis-regulatory motifs**, not demonstrated transcription-factor binding. Motifs from the same family can match the same site, so a hit does not identify which family member binds.
 
 *Last updated: 2026-12-18*
