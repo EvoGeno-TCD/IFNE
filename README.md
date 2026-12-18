@@ -6,10 +6,10 @@ The workflow uses hg38-anchored UCSC Multiz MAF alignments, trims them to a comm
 
 ## Inputs
 
-All commands below should be run from the `scripts/` directory. Generated files are written under `analysis/`.
+All commands below should be run from `scripts/` directory. Generated files are written under `analysis/`.
 
-- `data/mafs/` — one Multiz 100-way MAF per gene (UCSC Table Browser, hg38, table `multiz100way`), covering 1,000 bp upstream of the TSS to 100 bp past the start codon.
-- `data/trees/` — the species tree and UCSC genome metadata JSON.
+- `data/mafs/` - one Multiz 100-way MAF per gene (UCSC Table Browser, hg38, table `multiz100way`), covering 1,000 bp upstream of the TSS to 100 bp past the start codon.
+- `data/trees/` - the species tree and UCSC genome metadata JSON.
 - `data/motifs/jaspar/` and `data/motifs/hocomoco/` — MEME-format motif files.
 
 Gene coordinates (hg38, MANE Select transcripts; positions are 1-based):
@@ -23,13 +23,13 @@ Gene coordinates (hg38, MANE Select transcripts; positions are 1-based):
 
 ## Promoter window
 
-The analysed window runs from **300 bp upstream of the TSS to 100 bp downstream of the start codon**, in human coordinates, for every gene.
+The analysed window runs from **300 bp upstream of the TSS to 100 bp downstream of the start codon** (in human coordinates) for every gene.
 
-The upstream limit was set from the alignments. Upstream of about −300, the human *IFNA1* and *IFNB1* sequences consist of transposable-element insertions that do not align outside primates. With a −1000 limit, only 10 species (all primates) pass QC for *IFNE*, *IFNA1* and *IFNB1* together; with −300, 41 do, and a shorter window adds none.
+The upstream limit is set based on the alignments. Upstream of about −300, the human *IFNA1* and *IFNB1* sequences consist of transposable-element insertions that do not align outside primates. 
 
 ## Pipeline
 
-Run steps 1 to 6 and 8 to 9 separately for each gene. The examples show *IFNE*.
+Run steps 1 to 6 and 8 to 9 separately for each gene. Examples show *IFNE*.
 
 ### 1. Trim the alignment to the promoter window
 
@@ -41,7 +41,7 @@ python trim_maf.py \
   --out ../analysis/maf_trimmed/IFNE.maf
 ```
 
-Repeat for the other genes with the values in the table above. Every later step uses the trimmed file, so the window is defined in one place.
+Repeat for the other genes with the values in the table above. Every later step uses trimmed file.
 
 `trim_maf.py` cuts every alignment row at the same columns and updates its coordinates. It prints a warning if the input MAF does not cover the whole window.
 
